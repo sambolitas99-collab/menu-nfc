@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Menú digital · Propuesta</title>
+<style>
+  * { box-sizing: border-box; margin: 0 }
+  body { background: var(--bg); color: var(--fg); font: 16px/1.5 system-ui, sans-serif; transition: background .3s, color .3s }
+  body[data-t=umami]   { --bg:#111014; --fg:#f4efe6; --card:#1d1b21; --mut:#aaa3a0; --ac:#e5533d; --on:#111014 }
+  body[data-t=bohemio] { --bg:#f3ece0; --fg:#35271e; --card:#fffaf1; --mut:#75645a; --ac:#8a4b2a; --on:#fffaf1 }
+  .wrap { max-width: 520px; margin: auto; padding: 0 16px 40px }
+  .demo { background: var(--card); color: var(--mut); font-size: 12px; text-align: center; padding: 8px }
+  .switch { display: flex; gap: 8px; justify-content: center; padding-top: 14px }
+  .switch a { color: var(--mut); text-decoration: none; font-size: 13px; padding: 10px 14px; border-radius: 99px; border: 1px solid var(--card) }
+  .switch a[aria-current] { border-color: var(--ac); color: var(--fg) }
+  header { text-align: center; padding: 28px 0 20px }
+  .logo { font-size: 56px }
+  h1 { font: 600 32px/1.2 Georgia, serif; margin: 6px 0 }
+  header p { color: var(--mut) }
+  nav { position: sticky; top: 0; background: var(--bg); display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 10px 0 }
+  nav button { flex: none; min-height: 44px; padding: 0 16px; border-radius: 99px; border: 0; background: var(--card); color: var(--fg); font: inherit; cursor: pointer }
+  nav button[aria-pressed=true] { background: var(--ac); color: var(--on); font-weight: 600 }
+  .item { display: flex; gap: 14px; align-items: center; background: var(--card); border-radius: 16px; padding: 14px; margin-top: 10px }
+  .item i { font-style: normal; font-size: 34px }
+  .item div { flex: 1 }
+  .item b { display: block }
+  .item small { color: var(--mut); display: block; line-height: 1.35 }
+  .item span { font-weight: 600; white-space: nowrap }
+  .links { display: grid; gap: 10px; margin-top: 28px }
+  .links a { display: block; text-align: center; padding: 14px; border-radius: 14px; text-decoration: none; color: var(--fg); border: 1px solid var(--ac) }
+  .links a:first-child { background: var(--ac); color: var(--on); font-weight: 600 }
+  footer { text-align: center; color: var(--mut); font-size: 12px; margin-top: 28px }
+</style>
+</head>
+<body>
+<div class="demo">Propuesta de diseño · platillos y precios de ejemplo</div>
+<div class="wrap">
+  <div class="switch" id="switch" hidden>
+    <a href="#umami">Umami Ramen</a>
+    <a href="#bohemio">Bohemio Café</a>
+  </div>
+  <header>
+    <div class="logo" id="logo"></div>
+    <h1 id="name"></h1>
+    <p id="tag"></p>
+  </header>
+  <nav id="tabs"></nav>
+  <main id="items"></main>
+  <div class="links" id="links"></div>
+  <footer>Acerca tu celular, mira el menú. Sin apps.</footer>
+</div>
+<script>
+// Para un cliente nuevo: copia un bloque y cambia los datos.
+const negocios = {
+  umami: {
+    nombre: "Umami Ramen", logo: "🍜", frase: "Cocina japonesa · Tepic, Nay.",
+    maps: "Umami Ramen Tepic",
+    menu: {
+      "Ramen": [["🍜","Tonkotsu","Caldo de cerdo, chashu, huevo, cebollín",210],
+                ["🌶️","Miso picante","Caldo de miso, chile, carne molida, elote",225],
+                ["🥬","Vegetariano","Caldo de hongos, tofu, verduras",195]],
+      "Entradas": [["🥟","Gyozas","6 piezas, salsa ponzu",120],
+                   ["🫛","Edamames","Sal de mar o picantes",90]],
+      "Bebidas": [["🍵","Té verde","Frío o caliente",55],
+                  ["🥤","Ramune","Soda japonesa",75]],
+      "Postres": [["🍡","Mochis","3 piezas, sabores del día",95]]
+    }
+  },
+  bohemio: {
+    nombre: "Bohemio Café y Arte", logo: "☕", frase: "Av. del Valle 100 · Tepic, Nay.",
+    maps: "Bohemio Café y Arte Tepic",
+    menu: {
+      "Café": [["☕","Americano","Grano de Nayarit",55],
+               ["🥛","Capuchino","Espresso y leche texturizada",70],
+               ["🧊","Cold brew","Extracción en frío, 16 h",75]],
+      "Sin café": [["🍵","Matcha latte","Caliente o frío",85],
+                   ["🍫","Chocolate","Cacao con canela",70]],
+      "Para comer": [["🥪","Panini","Jamón serrano y queso",135],
+                     ["🥐","Croissant","Mantequilla",60]],
+      "Postres": [["🍰","Cheesecake","Frutos rojos",95]]
+    }
+  }
+};
+const $ = id => document.getElementById(id);
+function pinta() {
+  const k = location.hash.slice(1) in negocios ? location.hash.slice(1) : "umami";
+  const n = negocios[k];
+  document.body.dataset.t = k;
+  document.title = n.nombre + " · Menú";
+  $("logo").textContent = n.logo; $("name").textContent = n.nombre; $("tag").textContent = n.frase;
+  document.querySelectorAll(".switch a").forEach(a =>
+    a.hash === "#" + k ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  const q = encodeURIComponent(n.maps);
+  $("links").innerHTML =
+    `<a href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">⭐ Déjanos tu opinión en Google</a>
+     <a href="https://www.google.com/maps/dir/?api=1&destination=${q}" target="_blank" rel="noopener">📍 Cómo llegar</a>`;
+  const cats = Object.keys(n.menu);
+  const ver = c => {
+    $("tabs").replaceChildren(...cats.map(x => {
+      const b = document.createElement("button");
+      b.textContent = x; b.setAttribute("aria-pressed", x === c); b.onclick = () => ver(x);
+      return b;
+    }));
+    $("items").innerHTML = n.menu[c].map(([e, t, d, p]) =>
+      `<div class="item"><i aria-hidden="true">${e}</i><div><b>${t}</b><small>${d}</small></div><span>$${p}</span></div>`).join("");
+  };
+  ver(cats[0]);
+}
+// Con ?demo se ve el selector de negocios (para la presentación); el link del NFC no lo lleva.
+$("switch").hidden = !new URLSearchParams(location.search).has("demo");
+addEventListener("hashchange", pinta);
+pinta();
+</script>
+</body>
+</html>
